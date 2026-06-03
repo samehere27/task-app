@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#6366f1">
+  <title>Tasks</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header-top">
+        <h1 class="app-title">Tasks</h1>
+        <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle dark mode">
+          <svg class="icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"/>
+            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+          </svg>
+          <svg class="icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
+      <p class="header-date" id="todayDate"></p>
+
+      <div class="progress-rings" id="progressRings">
+        <div class="progress-ring-wrap" id="dailyProgressWrap" hidden aria-label="Daily tasks progress">
+          <div class="progress-ring-container">
+            <svg class="progress-ring" viewBox="0 0 100 100">
+              <circle class="progress-ring-bg" cx="50" cy="50" r="42"/>
+              <circle class="progress-ring-fill" id="dailyProgressFill" cx="50" cy="50" r="42"/>
+            </svg>
+            <div class="progress-label">
+              <span class="progress-value" id="dailyProgressValue">0/0</span>
+            </div>
+          </div>
+          <span class="progress-caption">Daily</span>
+        </div>
+        <div class="progress-ring-wrap" id="oneTimeProgressWrap" hidden aria-label="One-time tasks progress">
+          <div class="progress-ring-container">
+            <svg class="progress-ring" viewBox="0 0 100 100">
+              <circle class="progress-ring-bg" cx="50" cy="50" r="42"/>
+              <circle class="progress-ring-fill" id="oneTimeProgressFill" cx="50" cy="50" r="42"/>
+            </svg>
+            <div class="progress-label">
+              <span class="progress-value" id="oneTimeProgressValue">0/0</span>
+            </div>
+          </div>
+          <span class="progress-caption">One-time</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="filters">
+      <div class="filter-tabs" role="tablist">
+        <button type="button" class="filter-tab active" data-filter="all" role="tab">All</button>
+        <button type="button" class="filter-tab" data-filter="done" role="tab">Done</button>
+      </div>
+    </div>
+
+    <main class="main" id="mainContent">
+      <section class="task-section" id="dailySection" hidden>
+        <h2 class="section-title">
+          <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+          </svg>
+          Daily Tasks
+        </h2>
+        <ul class="task-list" id="dailyTaskList" aria-live="polite"></ul>
+      </section>
+
+      <section class="task-section" id="oneTimeSection" hidden>
+        <h2 class="section-title">
+          <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 11l3 3L22 4"/>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+          One-time Tasks
+        </h2>
+        <ul class="task-list" id="oneTimeTaskList" aria-live="polite"></ul>
+      </section>
+
+      <div class="empty-state" id="emptyState" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M9 11l3 3L22 4"/>
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+        </svg>
+        <p>No tasks yet</p>
+        <span>Tap + to add your first task</span>
+      </div>
+
+      <div class="filter-empty" id="filterEmpty" hidden>
+        <p>No completed tasks</p>
+      </div>
+    </main>
+
+    <button type="button" class="fab" id="addBtn" aria-label="Add task">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M12 5v14M5 12h14"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Task modal -->
+  <dialog class="modal" id="taskModal">
+    <form class="modal-form" id="taskForm">
+      <div class="modal-header">
+        <h2 id="modalTitle">New Task</h2>
+        <button type="button" class="icon-btn modal-close" id="closeModal" aria-label="Close">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <fieldset class="field task-type-field">
+        <legend class="field-label">Task type</legend>
+        <div class="task-type-toggle">
+          <label class="type-option">
+            <input type="radio" name="taskType" value="one-time" checked>
+            <span>One-time</span>
+          </label>
+          <label class="type-option">
+            <input type="radio" name="taskType" value="daily">
+            <span>Daily</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <label class="field">
+        <span class="field-label">Title</span>
+        <input type="text" id="taskTitle" required maxlength="200" placeholder="What needs to be done?" autocomplete="off">
+      </label>
+
+      <label class="field">
+        <span class="field-label">Notes</span>
+        <textarea id="taskNotes" rows="3" maxlength="500" placeholder="Optional details…"></textarea>
+      </label>
+
+      <label class="field" id="dueDateField">
+        <span class="field-label">Due date</span>
+        <input type="date" id="taskDueDate">
+      </label>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-danger" id="deleteBtn" hidden>Delete</button>
+        <div class="modal-actions-right">
+          <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
